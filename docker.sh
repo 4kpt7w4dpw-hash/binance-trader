@@ -13,8 +13,7 @@ case "${1:-start}" in
     # Địa chỉ để iPhone tìm thấy máy này: tên Bonjour (không đổi khi IP đổi), rồi tới IP hiện tại.
     PHONE_HOSTS="$(scutil --get LocalHostName 2>/dev/null | sed 's/$/.local/') $(ipconfig getifaddr en0 2>/dev/null || true)"
     export PHONE_HOSTS
-    docker build -q -t futures-bot . >/dev/null   # compose --build lỗi với một số builder của buildx
-    docker compose up -d --no-build
+    docker compose up -d --force-recreate   # tạo lại để nhận mã nguồn và .env mới
     # Giữ máy Mac không tự ngủ chừng nào bot còn chạy (không có tác dụng khi gập nắp).
     if command -v caffeinate >/dev/null && ! pgrep -f "docker wait futures-bot" >/dev/null; then
       nohup caffeinate -i docker wait futures-bot >/dev/null 2>&1 &

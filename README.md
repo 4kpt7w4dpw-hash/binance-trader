@@ -21,15 +21,20 @@ vị thế đang mở vẫn được theo dõi trong lúc chờ.
 
 ## Chạy bằng Docker
 
-Cần Docker Desktop đang mở. Bot chạy nền, tự bật lại khi gặp lỗi và không phụ thuộc cửa sổ Terminal nào.
+Cần Docker đang mở. Lần đầu tạo `.env` bằng `cp .env.example .env` (chế độ Giả lập không cần điền key), rồi:
 
 ```bash
-./docker.sh
+docker compose up -d
 ```
 
-`./docker.sh stop` để tắt, `./docker.sh logs` để xem nhật ký hệ thống. Chạy lại `./docker.sh` sau khi sửa mã nguồn; sau khi đổi API key thì chạy
-`docker restart futures-bot`. Lịch sử và key vẫn nằm ở `data-1m/` và `.env`, không nằm trong image, và giao diện máy tính chỉ mở cho chính máy này.
-Không chạy `./start.sh` cùng lúc với Docker. Máy ngủ thì Docker cũng dừng theo.
+Mở http://localhost:8788. Bot chạy nền, tự bật lại khi gặp lỗi và không phụ thuộc cửa sổ Terminal nào. Không cần build:
+mã nguồn, `.env` và lịch sử (`data-1m/`) được gắn từ máy này vào container.
+
+- Sau khi sửa mã nguồn hoặc `.env`: `docker compose restart`. Xem nhật ký: `docker compose logs --tail 50`. Tắt: `docker compose down`.
+- Đổi cổng, dữ liệu hoặc file env: `PORT=8790 PHONE_PORT=8791 BOT_NAME=bot2 BOT_DATA=./data-2 BOT_ENV=./khac.env docker compose -p bot2 up -d`.
+- Dùng app iPhone, hoặc muốn máy Mac không tự ngủ khi bot chạy: chạy `./docker.sh` thay cho lệnh trên (`./docker.sh stop` để tắt, `./docker.sh logs` để xem nhật ký).
+
+Giao diện máy tính chỉ mở cho chính máy này. Không chạy `./start.sh` cùng lúc với Docker. Máy ngủ thì Docker cũng dừng theo.
 
 ## Chạy trên server 24/7 bằng Docker Compose
 
