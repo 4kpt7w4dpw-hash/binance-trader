@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futures Bot</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Futures Bot</h1>
+  <label class="mode-pick">Chế độ
+    <select id="mode">
+      <option value="paper">Giả lập (tiền ảo)</option>
+      <option value="testnet">Testnet của Binance</option>
+      <option value="live">Tiền thật</option>
+    </select>
+  </label>
+  <label class="mode-pick">Kiểu chơi
+    <select id="style">
+      <option value="extreme">Chọn lọc</option>
+      <option value="many">Nhiều lệnh</option>
+    </select>
+  </label>
+  <span id="status" class="status" role="status"></span>
+  <span id="plan" class="hint"></span>
+  <div class="actions">
+    <button id="toggle" class="primary" disabled>Bắt đầu</button>
+    <button id="panic" class="danger">Dừng khẩn cấp</button>
+  </div>
+</header>
+<p id="error" class="banner" role="alert" hidden></p>
+
+<dl class="figures" id="figures"></dl>
+
+<main>
+    <div class="panel">
+      <div class="chart-head">
+        <div class="layouts"><span class="hint">Số chart</span> <div id="layouts" class="tabs" role="group" aria-label="Số chart cùng lúc"></div></div>
+        <div id="legend" class="legend"></div>
+        <span id="countdown" class="hint"></span>
+        <span id="live" class="status"></span>
+      </div>
+      <div id="symbols" class="tabs" role="group" aria-label="Cặp giao dịch" hidden></div>
+      <div id="charts" class="charts"></div>
+      <p class="hint">Bấm tên mã để phóng to hoặc quay lại lưới. Kéo để xem nến cũ, giữ Ctrl hoặc ⌘ và cuộn để thu phóng. ▲▼ là tín hiệu của chiến lược.</p>
+    </div>
+    <div class="panel">
+      <div id="views" class="tabs" role="tablist" aria-label="Chi tiết">
+        <button role="tab" data-view="positions" aria-selected="true">Vị thế</button>
+        <button role="tab" data-view="scan" aria-selected="false">Coin biến động</button>
+        <button role="tab" data-view="history" aria-selected="false">Lịch sử</button>
+        <button role="tab" data-view="backtest" aria-selected="false">Backtest</button>
+        <button role="tab" data-view="logs" aria-selected="false">Nhật ký</button>
+      </div>
+      <div id="positions" class="view"></div>
+      <div id="scan" class="view" hidden>
+        <div class="inline">
+          <label class="mid">Mức biến động
+            <select id="scan-tier"><option value="">Mạnh và cực mạnh</option><option value="strong">Mạnh</option><option value="extreme">Cực mạnh</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="scan-ok" checked> Chỉ hiện coin đạt bộ lọc</label>
+          <span class="hint" id="scan-note"></span>
+        </div>
+        <div id="scan-table"></div>
+      </div>
+      <div id="history" class="view" hidden>
+        <div id="history-table"></div>
+        <button type="button" id="reset" class="small quiet">Xóa lịch sử giả lập</button>
+      </div>
+      <div id="backtest" class="view" hidden>
+        <form id="bt-form" class="inline">
+          <label>Cặp <input id="bt-symbol" list="symbol-list" required spellcheck="false"></label>
+          <label>Số nến <input id="bt-bars" type="number" min="300" max="20000" step="100" value="3000"></label>
+          <button class="primary">Chạy backtest</button>
+          <span class="hint">Thử cấu hình bot đang dùng trên dữ liệu đã qua.</span>
+        </form>
+        <div id="bt-result"></div>
+      </div>
+      <div id="logs" class="view" hidden></div>
+    </div>
+  <datalist id="symbol-list"></datalist>
+</main>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <h2 id="c-title"></h2>
+    <p id="c-text"></p>
+    <label id="c-label" hidden>Gõ LIVE để xác nhận <input id="c-input" autocomplete="off"></label>
+    <div class="actions">
+      <button value="cancel" formnovalidate>Hủy</button>
+      <button value="ok" id="c-ok" class="danger"></button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

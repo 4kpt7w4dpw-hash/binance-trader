@@ -1,0 +1,18 @@
+services:
+  bot:
+    build: .
+    image: futures-bot
+    container_name: ${BOT_NAME:-futures-bot}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-8788}:8788"   # chỉ máy này truy cập được, không mở ra mạng
+      - "${PHONE_PORT:-8789}:8789"             # cho điện thoại trong cùng mạng, bắt buộc có khóa ghép (app/phone.py)
+    environment:
+      PHONE_PORT: "8789"
+      PHONE_HOSTS: "${PHONE_HOSTS:-}"
+    volumes:
+      - ${BOT_DATA:-./data-1m}:/data
+      - ./app/static:/app/app/static:ro      # sửa giao diện là thấy ngay, không cần build lại
+      - ${BOT_ENV:-./.env}:/app/.env      # key được gắn lúc chạy, không nằm trong image; ghi được để đổi key từ app
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]

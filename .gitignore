@@ -1,0 +1,12 @@
+.env
+.venv/
+data/
+data-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+ios/build/
+xcuserdata/
+ios/FuturesBot/Server.swift
+deploy/.env

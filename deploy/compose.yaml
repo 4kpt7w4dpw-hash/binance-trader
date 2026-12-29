@@ -1,0 +1,40 @@
+# Chạy bot trên server (VPS). Trong thư mục deploy/:
+#   echo "PUBLIC_HOST=IP_SERVER" > .env
+#   docker compose up -d --build
+name: futures-bot
+services:
+  bot:
+    build: ..
+    image: futures-bot
+    container_name: futures-bot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8788:8788"   # giao diện máy tính: chỉ mở trong server, không ra internet
+      # App iPhone: kết nối mã hóa, bắt buộc có khóa truy cập (app/phone.py). Dùng Tunnel thì cổng này đóng với internet.
+      - "${APP_BIND:-0.0.0.0}:8789:8789"
+    environment:
+      PHONE_PORT: "8789"
+      PHONE_HOSTS: ${PUBLIC_HOST:?Hãy ghi PUBLIC_HOST=IP_SERVER vào file deploy/.env}
+      APP_DOMAIN: ${APP_DOMAIN:-}  # tên miền qua Cloudflare Tunnel, nếu có
+      BOT_ENV_FILE: /data/.env  # API key nhập từ app, lưu cùng dữ liệu
+    volumes:
+      - data:/data              # lịch sử, API key, chứng chỉ, khóa truy cập: giữ nguyên khi cập nhật
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging:
+      options: { max-size: 10m, max-file: "3" }
+  # Cloudflare Tunnel, chỉ chạy khi đã cài bằng deploy/tunnel.sh. Tự nối ra ngoài nên không mở cổng nào.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: futures-bot-tunnel
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging:
+      options: { max-size: 10m, max-file: "3" }
+volumes:
+  data:
