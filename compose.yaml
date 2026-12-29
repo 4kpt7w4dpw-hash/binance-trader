@@ -1,18 +1,42 @@
+# Chạy bot trên máy này: docker compose up -d   rồi mở http://localhost:8788
+# Không cần build: dùng image có sẵn, mã nguồn và .env được gắn từ máy vào. Sửa mã nguồn hoặc .env xong: docker compose restart
+# Chạy trên server thì dùng deploy/compose.yaml.
 services:
   bot:
-    build: .
-    image: futures-bot
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
     container_name: ${BOT_NAME:-futures-bot}
     restart: unless-stopped
+    user: "1000"
+    working_dir: /app
+    # Lần đầu tải thư viện vào volume deps, các lần sau dùng lại.
+    command: sh -c "uv sync --frozen --no-dev && exec /var/tmp/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8788 --no-access-log"
     ports:
       - "127.0.0.1:${PORT:-8788}:8788"   # chỉ máy này truy cập được, không mở ra mạng
       - "${PHONE_PORT:-8789}:8789"             # cho điện thoại trong cùng mạng, bắt buộc có khóa ghép (app/phone.py)
     environment:
+      BOT_DATA_DIR: /data
       PHONE_PORT: "8789"
       PHONE_HOSTS: "${PHONE_HOSTS:-}"
+      PYTHONDONTWRITEBYTECODE: "1"
+      UV_PROJECT_ENVIRONMENT: /var/tmp/venv
+      UV_CACHE_DIR: /var/tmp/uv
+      UV_PYTHON_DOWNLOADS: never
     volumes:
-      - ${BOT_DATA:-./data-1m}:/data
-      - ./app/static:/app/app/static:ro      # sửa giao diện là thấy ngay, không cần build lại
-      - ${BOT_ENV:-./.env}:/app/.env      # key được gắn lúc chạy, không nằm trong image; ghi được để đổi key từ app
+      - ./app:/app/app:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./uv.lock:/app/uv.lock:ro
+      - type: bind                      # API key; ghi được để đổi key từ app
+        source: ${BOT_ENV:-./.env}
+        target: /app/.env
+        bind: { create_host_path: false }   # thiếu .env thì báo lỗi, không tự tạo thư mục trùng tên
+      - ${BOT_DATA:-./data-1m}:/data    # lịch sử giao dịch
+      - deps:/var/tmp                   # /var/tmp có sẵn quyền ghi cho mọi user
+    healthcheck:
+      test: ["CMD", "/var/tmp/venv/bin/python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8788/api/state', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+volumes:
+  deps:
